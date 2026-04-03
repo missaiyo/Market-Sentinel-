@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "MarketAnalysis": {
+      "title": "Market Analysis",
+      "description": "Analysis of Trump's statements and market moves.",
+      "type": "object",
+      "properties": {
+        "trump": {
+          "type": "object",
+          "properties": {
+            "statement": { "type": "string" },
+            "purpose": { "type": "string" },
+            "impact": { "type": "string" },
+            "timestamp": { "type": "string" }
+          },
+          "required": ["statement", "purpose", "impact"]
+        },
+        "market": {
+          "type": "object",
+          "properties": {
+            "gold": { "type": "string" },
+            "nasdaq": { "type": "string" },
+            "ashares": { "type": "string" },
+            "analysis": { "type": "string" }
+          },
+          "required": ["gold", "nasdaq", "ashares", "analysis"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trump", "market", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "User preferences and reminder settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "remindersEnabled": { "type": "boolean" },
+        "lastSeenAnalysisId": { "type": "string" }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/analysis": {
+      "schema": "MarketAnalysis",
+      "description": "Global collection of market analysis snapshots."
+    },
+    "/users/{userId}": {
+      "schema": "UserSettings",
+      "description": "User-specific settings and preferences."
+    }
+  }
+}

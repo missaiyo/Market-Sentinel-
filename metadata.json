@@ -1,0 +1,8 @@
+{
+  "name": "市场哨兵 (Market Sentinel)",
+  "description": "监控川普言论、黄金、纳指及A股走势，提供市场影响分析及交易提醒。",
+  "requestFramePermissions": [
+    "notifications",
+    "geolocation"
+  ]
+}

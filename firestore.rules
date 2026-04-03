@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: analysis
+    // Fields:
+    //   - trump: map (statement, purpose, impact, timestamp)
+    //   - market: map (gold, nasdaq, ashares, analysis)
+    //   - createdAt: timestamp
+    //
+    // Collection: users
+    // Fields:
+    //   - uid: string
+    //   - remindersEnabled: bool
+    //   - lastSeenAnalysisId: string
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "missaiyoyan@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidAnalysis(data) {
+      return data.trump is map && data.market is map && data.createdAt is timestamp;
+    }
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid == request.auth.uid;
+    }
+
+    match /analysis/{analysisId} {
+      // Analysis is readable by all authenticated users
+      allow read: if isAuthenticated();
+      // Only admins can create/update analysis
+      allow create, update: if isAdmin() && isValidAnalysis(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+  }
+}
